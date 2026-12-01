@@ -42,6 +42,8 @@
 		DFA8B65C807BC1992292DC2D /* BackgroundRefreshScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC0FD8B7E220ACA02EDE38B6 /* BackgroundRefreshScheduler.swift */; };
 		E86BBB5EDB89187409E98895 /* TimelineChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90A98BB699F1B0501CBF1FAF /* TimelineChartView.swift */; };
 		F5731DEE27573D74E80BC52B /* AutoRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CD39588E5C3AEDA03D3979 /* AutoRefresh.swift */; };
+		904AF65C009D41436FA6F82E /* TimelineCSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA7E4BF8A143CF54FAC0E78 /* TimelineCSVExporter.swift */; };
+		EA931C6148A0BD37C310C18D /* TimelineCSVExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E47DA28F5E931236036939D /* TimelineCSVExporterTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -93,6 +95,8 @@
 		EDDE3121A4067F699C8A9F03 /* DeviceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceModels.swift; sourceTree = "<group>"; };
 		F0A7B4ED8A14C543A8D5BC49 /* TimelineSupportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineSupportTests.swift; sourceTree = "<group>"; };
 		F38CE84A4167C22FA6BBE42F /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		ACA7E4BF8A143CF54FAC0E78 /* TimelineCSVExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineCSVExporter.swift; sourceTree = "<group>"; };
+		7E47DA28F5E931236036939D /* TimelineCSVExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineCSVExporterTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -157,6 +161,7 @@
 			children = (
 				EDDC17D48B8B1FB666D99545 /* ReceivedEventCache.swift */,
 				0F7DF4ED48FCC64D5B51AC09 /* TimelineAggregator.swift */,
+				ACA7E4BF8A143CF54FAC0E78 /* TimelineCSVExporter.swift */,
 				99FAB28EDDE8660CC140A602 /* TimelineDeviceSelector.swift */,
 				5B1408F29B6EE4D5EE7E0D5C /* TimelineModels.swift */,
 			);
@@ -206,6 +211,7 @@
 			children = (
 				F38CE84A4167C22FA6BBE42F /* TestSupport.swift */,
 				91E899AC618240D1BE0CBCAB /* TimelineAggregatorTests.swift */,
+				7E47DA28F5E931236036939D /* TimelineCSVExporterTests.swift */,
 				F0A7B4ED8A14C543A8D5BC49 /* TimelineSupportTests.swift */,
 			);
 			path = LogViewerTests;
@@ -316,6 +322,7 @@
 			files = (
 				C6E18D9EC2EA39896A79BC29 /* TestSupport.swift in Sources */,
 				6F9F37DB5EECC784C3EB1B8E /* TimelineAggregatorTests.swift in Sources */,
+				EA931C6148A0BD37C310C18D /* TimelineCSVExporterTests.swift in Sources */,
 				812FD23A10D79C33C23634BF /* TimelineSupportTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -349,6 +356,7 @@
 				BFF7ADB0177174379123B1DF /* TelemetryPayload.swift in Sources */,
 				352727F24988B2DAAB3C97BA /* Theme.swift in Sources */,
 				8CA42402ACFE38A4C1691987 /* TimelineAggregator.swift in Sources */,
+				904AF65C009D41436FA6F82E /* TimelineCSVExporter.swift in Sources */,
 				E86BBB5EDB89187409E98895 /* TimelineChartView.swift in Sources */,
 				2384B10D8FBDC8B6C9426F39 /* TimelineDemoView.swift in Sources */,
 				A9B0226315B75AB5B1D855E0 /* TimelineDeviceSelector.swift in Sources */,

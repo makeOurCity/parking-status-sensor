@@ -51,6 +51,16 @@ enum TimelineState: Equatable {
         case .unknown: self = .unknown
         }
     }
+
+    /// 画面の凡例・読み出しと CSV で使う表示名。
+    var label: String {
+        switch self {
+        case .full: return "満"
+        case .open: return "空"
+        case .unknown: return "不明"
+        case .noData: return "データなし"
+        }
+    }
 }
 
 /// JST の暦日。`index` は 1970-01-01（JST）からの日数。
