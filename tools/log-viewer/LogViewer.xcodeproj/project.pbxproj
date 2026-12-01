@@ -26,6 +26,7 @@
 		8CA42402ACFE38A4C1691987 /* TimelineAggregator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F7DF4ED48FCC64D5B51AC09 /* TimelineAggregator.swift */; };
 		91ECBFF34C7BB51BA034CBB9 /* TelemetryDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1B75ED6E7DA78B8F5F8CC79 /* TelemetryDetailsView.swift */; };
 		97AC57D07F1CDB5089A7EA5E /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE1FE3ADD932874A4A8BB0A9 /* Formatting.swift */; };
+		A353FD24544297465DADC66A /* TimelineCSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6DF8C7A294C32966BEC569 /* TimelineCSVExporter.swift */; };
 		A768EDD9BA20B0B015784E19 /* DeviceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AEAD911D5A02358ECF73708 /* DeviceDetailView.swift */; };
 		A9B0226315B75AB5B1D855E0 /* TimelineDeviceSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99FAB28EDDE8660CC140A602 /* TimelineDeviceSelector.swift */; };
 		AB2E64E07E00D118011DBD9D /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FBBC8240EC9C3FC869FF5BC /* DashboardViewModel.swift */; };
@@ -40,10 +41,9 @@
 		D78A3E135AD2571299839F37 /* DeviceStateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D1AB1221879C2991B6735FE /* DeviceStateStore.swift */; };
 		D7A50E76BFF5A8BBDD26F1A1 /* TimelineModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B1408F29B6EE4D5EE7E0D5C /* TimelineModels.swift */; };
 		DFA8B65C807BC1992292DC2D /* BackgroundRefreshScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC0FD8B7E220ACA02EDE38B6 /* BackgroundRefreshScheduler.swift */; };
+		E2757815BEFDAD6B3204798A /* TimelineCSVExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C4F80D619BBEC1371B2929A /* TimelineCSVExporterTests.swift */; };
 		E86BBB5EDB89187409E98895 /* TimelineChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90A98BB699F1B0501CBF1FAF /* TimelineChartView.swift */; };
 		F5731DEE27573D74E80BC52B /* AutoRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CD39588E5C3AEDA03D3979 /* AutoRefresh.swift */; };
-		904AF65C009D41436FA6F82E /* TimelineCSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA7E4BF8A143CF54FAC0E78 /* TimelineCSVExporter.swift */; };
-		EA931C6148A0BD37C310C18D /* TimelineCSVExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E47DA28F5E931236036939D /* TimelineCSVExporterTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -61,11 +61,13 @@
 		12D7CE38ABFB49E50B6CC8C9 /* DeviceDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDetailViewModel.swift; sourceTree = "<group>"; };
 		136EB066E4137CC8606D8128 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		141333F9D503EDCA97DCA3B1 /* CognitoAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CognitoAuthService.swift; sourceTree = "<group>"; };
+		2C6DF8C7A294C32966BEC569 /* TimelineCSVExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineCSVExporter.swift; sourceTree = "<group>"; };
 		2FBBC8240EC9C3FC869FF5BC /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardViewModel.swift; sourceTree = "<group>"; };
 		305A9CBD9C684A4394D09D53 /* CancellationSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CancellationSupport.swift; sourceTree = "<group>"; };
 		32BB332768110C8B5D3A0326 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		3811A5BB37C4507D130945F8 /* CloudWatchLogsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudWatchLogsService.swift; sourceTree = "<group>"; };
 		3AEAD911D5A02358ECF73708 /* DeviceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDetailView.swift; sourceTree = "<group>"; };
+		3C4F80D619BBEC1371B2929A /* TimelineCSVExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineCSVExporterTests.swift; sourceTree = "<group>"; };
 		3D531CA60F1325D546B59CA1 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
 		3E95E80B82777666A2693490 /* BootStatusInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BootStatusInfo.swift; sourceTree = "<group>"; };
 		4D337B1845B16BE6707BB0ED /* TimelineDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineDemoView.swift; sourceTree = "<group>"; };
@@ -95,8 +97,6 @@
 		EDDE3121A4067F699C8A9F03 /* DeviceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceModels.swift; sourceTree = "<group>"; };
 		F0A7B4ED8A14C543A8D5BC49 /* TimelineSupportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineSupportTests.swift; sourceTree = "<group>"; };
 		F38CE84A4167C22FA6BBE42F /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
-		ACA7E4BF8A143CF54FAC0E78 /* TimelineCSVExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineCSVExporter.swift; sourceTree = "<group>"; };
-		7E47DA28F5E931236036939D /* TimelineCSVExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineCSVExporterTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -161,7 +161,7 @@
 			children = (
 				EDDC17D48B8B1FB666D99545 /* ReceivedEventCache.swift */,
 				0F7DF4ED48FCC64D5B51AC09 /* TimelineAggregator.swift */,
-				ACA7E4BF8A143CF54FAC0E78 /* TimelineCSVExporter.swift */,
+				2C6DF8C7A294C32966BEC569 /* TimelineCSVExporter.swift */,
 				99FAB28EDDE8660CC140A602 /* TimelineDeviceSelector.swift */,
 				5B1408F29B6EE4D5EE7E0D5C /* TimelineModels.swift */,
 			);
@@ -211,7 +211,7 @@
 			children = (
 				F38CE84A4167C22FA6BBE42F /* TestSupport.swift */,
 				91E899AC618240D1BE0CBCAB /* TimelineAggregatorTests.swift */,
-				7E47DA28F5E931236036939D /* TimelineCSVExporterTests.swift */,
+				3C4F80D619BBEC1371B2929A /* TimelineCSVExporterTests.swift */,
 				F0A7B4ED8A14C543A8D5BC49 /* TimelineSupportTests.swift */,
 			);
 			path = LogViewerTests;
@@ -322,7 +322,7 @@
 			files = (
 				C6E18D9EC2EA39896A79BC29 /* TestSupport.swift in Sources */,
 				6F9F37DB5EECC784C3EB1B8E /* TimelineAggregatorTests.swift in Sources */,
-				EA931C6148A0BD37C310C18D /* TimelineCSVExporterTests.swift in Sources */,
+				E2757815BEFDAD6B3204798A /* TimelineCSVExporterTests.swift in Sources */,
 				812FD23A10D79C33C23634BF /* TimelineSupportTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -356,7 +356,7 @@
 				BFF7ADB0177174379123B1DF /* TelemetryPayload.swift in Sources */,
 				352727F24988B2DAAB3C97BA /* Theme.swift in Sources */,
 				8CA42402ACFE38A4C1691987 /* TimelineAggregator.swift in Sources */,
-				904AF65C009D41436FA6F82E /* TimelineCSVExporter.swift in Sources */,
+				A353FD24544297465DADC66A /* TimelineCSVExporter.swift in Sources */,
 				E86BBB5EDB89187409E98895 /* TimelineChartView.swift in Sources */,
 				2384B10D8FBDC8B6C9426F39 /* TimelineDemoView.swift in Sources */,
 				A9B0226315B75AB5B1D855E0 /* TimelineDeviceSelector.swift in Sources */,
