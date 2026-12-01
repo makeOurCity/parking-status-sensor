@@ -122,8 +122,10 @@ struct CloudWatchLogsService {
         return rows.compactMap(LogEntry.init(row:))
     }
 
-    /// Every telemetry receipt in `[start, end]` (oldest first) — just the receive
-    /// time, deviceId and status, for the timeline screen (#132).
+    /// Every telemetry receipt in `[start, end]` (oldest first) — receive time,
+    /// deviceId, status and the full JSON payload, for the timeline screen (#132)
+    /// and its CSV export. Returning `@message` doesn't change the bytes Insights
+    /// scans (billing, #77); it only makes the result larger.
     ///
     /// Logs Insights returns at most 10,000 rows per query. If a query comes back
     /// full, this continues from the last row's second until a page comes back
@@ -167,7 +169,7 @@ struct CloudWatchLogsService {
     | \(statusParse)
     | sort @timestamp asc
     | limit \(insightsRowLimit)
-    | display @timestamp, deviceId, status
+    | display @timestamp, deviceId, status, @message
     """
 
     private func runQuery(_ queryString: String, lookback: TimeInterval) async throws -> [[String: String]] {

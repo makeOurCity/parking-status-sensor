@@ -4,7 +4,7 @@ import Foundation
 // Foundation と DeviceOperationalStatus だけに依存し、SwiftUI / Theme には依存しない
 // （集計の純粋関数を XCTest で試験するため）。
 
-/// Lambda の受信イベント 1 件（Logs Insights の `@timestamp` / `deviceId` / `status`）。
+/// Lambda の受信イベント 1 件（Logs Insights の `@timestamp` / `deviceId` / `status` / `@message`）。
 ///
 /// 時刻は Lambda の受信時刻（UTC）。端末が送る `timestamp` は未同期のことがあるので使わない。
 struct ReceivedEvent: Equatable {
@@ -12,14 +12,17 @@ struct ReceivedEvent: Equatable {
     let receivedAt: Date
     /// `available` は `.open` に読み替え済み（`DeviceOperationalStatus.parse`）。
     let status: DeviceOperationalStatus
+    /// 受信した JSON（ログ行の最初の `{` 以降）。CSV 書き出しで全項目を出すために持つ。
+    let payload: String?
 
-    init(deviceId: String, receivedAt: Date, status: DeviceOperationalStatus) {
+    init(deviceId: String, receivedAt: Date, status: DeviceOperationalStatus, payload: String? = nil) {
         self.deviceId = deviceId
         self.receivedAt = receivedAt
         self.status = status
+        self.payload = payload
     }
 
-    /// `fields @timestamp ... | display @timestamp, deviceId, status` の 1 行から作る。
+    /// `fields @timestamp, @message ... | display @timestamp, deviceId, status, @message` の 1 行から作る。
     /// - `@timestamp` が読めない／`deviceId` が無い／`status` の行が無い → nil
     /// - `status` が未知の文字列 → `.unknown`（`fetchDeviceStatuses` と同じ扱い）
     init?(row: [String: String]) {
@@ -31,8 +34,15 @@ struct ReceivedEvent: Equatable {
         self.init(
             deviceId: deviceId,
             receivedAt: receivedAt,
-            status: DeviceOperationalStatus.parse(rawStatus) ?? .unknown
+            status: DeviceOperationalStatus.parse(rawStatus) ?? .unknown,
+            payload: row["@message"].flatMap(Self.jsonPart(of:))
         )
+    }
+
+    /// Lambda のログ行（`[INFO]\t<時刻>\t<requestId>\tparking-status telemetry received: {...}`）の JSON 部分。
+    static func jsonPart(of message: String) -> String? {
+        guard let brace = message.firstIndex(of: "{") else { return nil }
+        return String(message[brace...]).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
@@ -52,7 +62,7 @@ enum TimelineState: Equatable {
         }
     }
 
-    /// 画面の凡例・読み出しと CSV で使う表示名。
+    /// 画面の凡例・読み出しで使う表示名。
     var label: String {
         switch self {
         case .full: return "満"
