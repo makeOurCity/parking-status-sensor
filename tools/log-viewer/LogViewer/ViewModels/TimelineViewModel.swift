@@ -24,6 +24,8 @@ final class TimelineViewModel: ObservableObject {
     static let reopenSuppression: TimeInterval = 60
 
     @Published private(set) var timelines: [DeviceTimeline] = []
+    /// 表示期間・表示中の機体の受信イベント（受信時刻順）。CSV 書き出しに使う。
+    @Published private(set) var periodEvents: [ReceivedEvent] = []
     @Published private(set) var lastFetchedAt: Date?
     @Published private(set) var isLoading = false
     @Published var errorMessage: String?
@@ -108,12 +110,18 @@ final class TimelineViewModel: ObservableObject {
             eventDeviceIds: cache.deviceIds
         )
         let today = JSTDay(date: now)
+        let firstDay = today.adding(days: -(period.rawValue - 1))
+        let horizon = Self.dataHorizon(now: now, fetchedThrough: cache.fetchedThrough)
+        let events = cache.allEvents
         timelines = TimelineAggregator.buildAll(
-            events: cache.allEvents,
+            events: events,
             deviceIds: deviceIds,
-            firstDay: today.adding(days: -(period.rawValue - 1)),
+            firstDay: firstDay,
             dayCount: period.rawValue,
-            now: Self.dataHorizon(now: now, fetchedThrough: cache.fetchedThrough)
+            now: horizon
+        )
+        periodEvents = TimelineCSVExporter.events(
+            events, deviceIds: Set(timelines.map(\.deviceId)), from: firstDay.startDate, through: horizon
         )
     }
 

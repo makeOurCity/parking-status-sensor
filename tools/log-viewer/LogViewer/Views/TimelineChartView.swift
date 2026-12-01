@@ -54,17 +54,6 @@ struct TimelineChartLayout: Equatable {
     }
 }
 
-extension TimelineState {
-    var label: String {
-        switch self {
-        case .full: return "満"
-        case .open: return "空"
-        case .unknown: return "不明"
-        case .noData: return "データなし"
-        }
-    }
-}
-
 /// 縦が日付（古い日が上）、横が 0〜24 時（JST）の満空タイムライン。
 ///
 /// 連続区間にまとめてから `Path` を状態ごとに 1 本にして描くので、図形の数は

@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// ダッシュボードから満空タイムライン画面へ遷移する値（`deviceId` の `String` と衝突しない型）。
 struct TimelineRoute: Hashable {}
@@ -39,6 +40,7 @@ struct TimelineView: View {
     var body: some View {
         TimelineScreen(
             timelines: viewModel.timelines,
+            events: viewModel.periodEvents,
             names: names,
             period: $viewModel.period,
             isLoading: viewModel.isLoading,
@@ -54,6 +56,8 @@ struct TimelineView: View {
 /// 満空タイムラインの表示部。データの取得には関与しない（デモ・プレビューからも使う）。
 struct TimelineScreen: View {
     let timelines: [DeviceTimeline]
+    /// CSV に書き出す受信イベント（表示期間・全機体）。
+    let events: [ReceivedEvent]
     let names: DeviceNames
     @Binding var period: TimelinePeriod
     let isLoading: Bool
@@ -66,6 +70,7 @@ struct TimelineScreen: View {
 
     init(
         timelines: [DeviceTimeline],
+        events: [ReceivedEvent],
         names: DeviceNames,
         period: Binding<TimelinePeriod>,
         isLoading: Bool,
@@ -75,6 +80,7 @@ struct TimelineScreen: View {
         initialSelection: TimelineSelection? = nil
     ) {
         self.timelines = timelines
+        self.events = events
         self.names = names
         self._period = period
         self.isLoading = isLoading
@@ -149,6 +155,17 @@ struct TimelineScreen: View {
         .navigationTitle("満空タイムライン")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                // 表示中の期間・全デバイス（1 台ずつ切り替え表示のときも全台）の受信データを CSV で共有・保存する。
+                ShareLink(
+                    item: TimelineCSVFile(events: events, names: names.names, period: period),
+                    preview: SharePreview("満空タイムライン（\(period.label)）CSV", image: Image(systemName: "tablecells"))
+                ) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .disabled(events.isEmpty)
+                .accessibilityLabel("CSV で書き出す")
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 if isLoading {
                     ProgressView()
@@ -314,12 +331,40 @@ struct TimelineScreen: View {
             Text("欠落率 = データなし ÷ 全マス（設置前を除く）。")
             Text("駐車場名はデバイスマスターの現在の対応です。センサーを付け替えた機体の過去分も、現在の名前で表示します。")
             Text("期間内に受信が無い機体は表示しません。")
+            Text("右上の共有ボタンで、表示中の期間の全デバイスの受信データ（1 件 1 行、全項目）を CSV で書き出せます。")
             if let lastFetchedAt {
                 Text("最終取得 \(JSTTime.shortDateTimeFormatter.string(from: lastFetchedAt))")
             }
         }
         .font(.caption2)
         .foregroundStyle(.secondary)
+    }
+}
+
+/// 共有シートに渡す CSV。本文とファイルは共有するときに作る（画面の描画ごとには作らない）。
+struct TimelineCSVFile: Transferable {
+    let events: [ReceivedEvent]
+    let names: [String: String]
+    let period: TimelinePeriod
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .commaSeparatedText) { file in
+            SentTransferredFile(try file.write())
+        }
+    }
+
+    /// 一時ディレクトリに書き出す。共有先に見えるファイル名にするため、毎回別のフォルダに置く。
+    private func write() throws -> URL {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("timeline-csv", isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appendingPathComponent(
+            TimelineCSVExporter.fileName(period: period, createdAt: Date())
+        )
+        let csv = TimelineCSVExporter.csv(events: events, names: names)
+        try Data(csv.utf8).write(to: url, options: .atomic)
+        return url
     }
 }
 
