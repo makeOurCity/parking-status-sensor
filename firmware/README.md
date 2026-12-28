@@ -14,7 +14,7 @@ XIAO ESP32S3 向けファームウェア（PlatformIO）。Grove - I2C Color Sen
 | センサー | Grove - I2C Color Sensor V3.0（VEML6040、I2C `0x10`、D4=SDA / D5=SCL） |
 | LTE-M 版 | M5Stack SIM7080G CAT-M Unit（Grove UART、D6=TX / D7=RX）+ **ロードスイッチ基板**（TPS22918、D0、[`hardware/lte-power-switch/`](../hardware/lte-power-switch/)、#88）で LTE-M の電源を送信時だけ入れる。旧方式のラッチングリレー（#46）は廃止（コードと env は残っている） |
 | LoRaWAN 版（#40） | Grove Wio-E5（Grove UART、D6=TX / D7=RX、9600bps）。LTE-M とは排他 |
-| 閾値 | 3000 で固定（`secrets.h` の `PSS_STATUS_THRESHOLD`）。稼働中の 2 台だけ、Grove - Rotary Angle Sensor（D1、#60）で調整 |
+| 閾値 | 3000 で固定（`PSS_STATUS_THRESHOLD` の既定値）。稼働中の 2 台だけ、Grove - Rotary Angle Sensor（D1、#60）で調整 |
 | 電源 | LiPo → Shield の BAT パッド（JST）。ESP32-S3 と Grove の各ポートは Shield の 3.3V を共有する |
 
 ピン定義は `include/board_xiao.h`。
@@ -85,8 +85,9 @@ XIAO ESP32S3 向けファームウェア（PlatformIO）。Grove - I2C Color Sen
 
 | env | 用途 |
 |---|---|
+| `xiao-s3-aws-lte-switch` | **LTE-M 版の標準（つまみなし）**（#88）。ロードスイッチ基板で LTE-M の電源を遮断する。閾値は固定 |
 | `xiao-s3-aws-lte-switch-pot` | LTE-M 版・**つまみ付き**（1号機）（#88）。LTE-M の電源遮断を**ロードスイッチ基板**（TPS22918、`hardware/lte-power-switch/`）で行う機体用（レベル駆動、ポテンショメーター付き） |
-| `xiao-s3-aws-lte-switch-debug` | 上のベンチ検証用（ポテンショメーターなし、Deep Sleep なし） |
+| `xiao-s3-aws-lte-switch-debug` | `xiao-s3-aws-lte-switch` のベンチ検証用（Deep Sleep なし） |
 | `xiao-s3-aws-lte-relay-pot` | **旧方式（ラッチングリレー、廃止）の機体用**（リレー・状態変化時のみ送信・ポテンショメーター）。新しい機体には使わない |
 | `xiao-s3-aws-lte-relay` | 旧方式（ポテンショメーターなし） |
 | `xiao-s3-aws-lte-relay-debug` | 上の Deep Sleep なし版（USB シリアルでログを見る） |
@@ -104,19 +105,14 @@ XIAO ESP32S3 向けファームウェア（PlatformIO）。Grove - I2C Color Sen
 
 ```bash
 cd firmware
-pio run -e xiao-s3-lorawan -t upload   # LoRaWAN 版（標準）
+pio run -e xiao-s3-lorawan -t upload          # LoRaWAN 版（標準）
+pio run -e xiao-s3-aws-lte-switch -t upload   # LTE-M 版（標準）
 pio device monitor
 ```
 
-**書き込む前に、`firmware/include/secrets.h` で閾値を 3000 に設定する。**
+**閾値は、設定しなければ標準の 3000 になる。** 書き込む前に、`firmware/include/secrets.h` に `PSS_STATUS_THRESHOLD` の行が残っていないか確かめる（以前の `secrets.example.h` をコピーしたものには 100 が書かれていて、そちらが優先される）。小さすぎる閾値では、消灯を「空車」と誤判定することがある。
 
-```c
-#define PSS_STATUS_THRESHOLD 3000
-```
-
-設定しないと既定値の 13（`secrets.example.h` をコピーした場合は 100）になる。13 では、消灯を「空車」と誤判定することがある。
-
-**LTE-M 版の標準構成（つまみなし・電源スイッチ基板）の本番用 env は、まだない。** `xiao-s3-aws-lte-switch-pot` はつまみ付き用で、つまみをつながずに使うと、閾値が不定になる。
+**つまみのない機体に、`-pot` の付く env を書き込まない。** つながっていない端子を読むので、閾値が不定になる。
 
 Deep Sleep に入ると XIAO の USB シリアルは切れる。書き込めないときは、BOOT を押したまま RESET を押して書き込みモードにし、書き込み後に RESET を押す。
 

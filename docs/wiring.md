@@ -93,7 +93,7 @@ XIAO を上、ポートを下に見たとき。各ポートの線は、左から
 - **rev A の基板には、普通の Grove ケーブルを挿さない**。ピンの並びが逆で、電源が信号線につながる。線順を逆にした専用ケーブルを使い、そのケーブルをほかのポートに挿さない
 - rev B の動作は未確認。使う前に [88-load-switch-design.md](88-load-switch-design.md) §6 の確認をする
 - U128 は外装のケースを外した基板を使う。SIM は基板のソケットに挿し、付属のアンテナを防水ケースの外に出す
-- ファームは `xiao-s3-aws-lte-switch-pot`（つまみ付き用）だけがある。**つまみなしの標準構成で使う本番用の env は未作成**（[firmware/README.md](../firmware/README.md)）
+- ファームは `xiao-s3-aws-lte-switch`。つまみ付きの機体だけ `xiao-s3-aws-lte-switch-pot` を使う（[firmware/README.md](../firmware/README.md)）
 
 ---
 
@@ -115,7 +115,7 @@ XIAO を上、ポートを下に見たとき。各ポートの線は、左から
 1. Shield の加工と電池コネクタのはんだ付け、XIAO のピンヘッダー（§2）
 2. 電池だけで起動を確認
 3. カラーセンサーをつなぎ、I2C スキャンで `0x10` を確認
-4. 閾値を 3000 に設定し、フラッシュを消去して、ファームを書き込む（[firmware/README.md](../firmware/README.md)）
+4. 閾値が 3000（既定値）になっていることを確かめ、フラッシュを消去して、ファームを書き込む（[firmware/README.md](../firmware/README.md)）
 5. 通信モジュールとアンテナをつなぐ（§5 / §6）
 6. 防水ケースに組み込む（§7）
 
