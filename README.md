@@ -2,8 +2,8 @@
 
 > 駐車場の満空表示灯（満／空灯）の発光色をカラーセンサで外付け読み取りし、満車・空車状態をIoTデータとして取得する実証（PoC）の設計書。
 
-- ステータス: PoC 実証フェーズ（LTE-M 版の試作機で試験中、LoRaWAN 版を実装中）
-- 最終更新: 2026-09-29
+- ステータス: PoC 実証フェーズ（LTE-M 版・LoRaWAN 版の 2 台が現地で稼働中）
+- 最終更新: 2026-12-28（部品・配線・電源の記述を最新の構成に更新）
 - 管理: GitHub（本設計書・Issues・実装コードを同一リポジトリで管理）
 
 ---
@@ -68,54 +68,23 @@
 | 課題 | カメラ方式 | センサ直貼り方式 |
 |---|---|---|
 | 設置位置 | 表示灯前方に設置場所と画角確保が必要 | 発光面に密着、位置問題なし |
-| 外光・昼夜 | 露出・白飛び・反射の影響を受ける | 黒カッティングシート積層で外光を物理的に遮断 |
+| 外光・昼夜 | 露出・白飛び・反射の影響を受ける | センサーのケースと遮光材で外光を抑える |
 | 遮蔽 | 車両の通過で視界が遮られる | 密着のため遮蔽の影響なし |
 | 処理負荷・電力 | 画像処理が必要で消費電力大 | 色の閾値比較のみ、超低消費 |
 
-### 3.3 貼り付けの構造
+### 3.3 センサーの取り付け
 
-センサ部は数mm角のチップだが、現場設置では **Grove - I2C Color Sensor V3.0** を含む小型パッチユニットを、**透明テープと黒カッティングシートの積層**で発光面に固定する。
+**Grove - I2C Color Sensor V3.0 を 3D プリントのケースに収め**、表示灯のルーバー（横の羽根）に固定する。受光部のまわりは黒いスポンジ状の材料で遮光する。
 
-**対象満空灯の構造（PoC 初回現場）**
-
-- 表示面 **385×391 mm**、**透明アクリルカバー**、**額縁で縁を覆う**構造。
-- 縁へのクリップ固定は不可。吸盤は落下リスクがあり採用しない。
-- **透明テープで面全体を固定**し、落下リスクをゼロにする（安全上最重要）。
-- **黒カッティングシート**が遮光層を兼ね、外光の混入を抑える。
-
-```
-      表示灯の発光面（透明アクリル）
-  ┌─────────────────────────────┐
-  │   満／空 の光                │
-  └──────────────┬──────────────┘
-                 │ 光
-  ┌──────────────▼──────────────┐  ← 透明テープで全面固定
-  │ 黒カッティングシート（遮光）  │
-  │   ┌─────────────┐           │
-  │   │ Grove Color │ ← 受光部  │
-  │   │ Sensor V3.0 │           │
-  │   └──────┬──────┘           │
-  └──────────┼──────────────────┘
-             │ Grove 4芯ケーブル
-       ESP32本体（別筐体）へ
-```
-
-**受光位置**
-
-- 画像分析の結果、LED 配列上では **下から2行目・左から2列目** 付近が推奨。
-- 黒シートにセンサ受光窓を切り抜き、Grove Color Sensor V3.0 の受光部を窓に合わせる。
-
-**運用上の留意**
-
-- 発光面に乗るのはパッチのみ。ESP32 本体・電源は Grove ケーブルで分離し、表示灯裏や柱に固定する。
-- 脱着はテープを剥がすだけ。仮設 PoC 用途に適合する。
-- パッチは数 cm 角程度で、385 mm 面に対して面積比は小さく視認性への影響は限定的。
+- 発光面に載るのはセンサーだけ。本体と電池は防水ケースに入れ、Grove ケーブル（50cm）でつなぐ
+- 留め方は設置場所ごとに調整する。落下させないことが、安全上もっとも重要
+- 組み立ては [docs/wiring.md](docs/wiring.md) を参照
 
 ### 3.4 色切替型での判定ロジック
 
 - カラーセンサが返す R・G・B 値を比較し、`R - G ≥ threshold なら満（赤）`、`G - R ≥ threshold なら空（緑）` と判定。
 - R と G の差が一定閾値未満の場合は「不明」とし、消灯・遷移中の誤判定を回避する。
-- 現場ごとの閾値はサーバ側パラメータとして保持し、端末/サーバ双方で判定可能にする。
+- 閾値は 3000 で固定する（根拠は [docs/hardware.md](docs/hardware.md)）。
 
 ---
 
@@ -127,7 +96,7 @@
 [満空灯の発光面] 赤=満 / 緑=空
       │ 光
       ▼
-[センサパッチ]  Grove Color Sensor V3.0 + 黒シート積層固定
+[センサパッチ]  Grove Color Sensor V3.0 + 3D プリントのケース
       │ Grove I2C ケーブル
       ▼
 [XIAO ESP32S3 + Grove Shield]  赤か緑か判定・送信   ← 電源: LiPo 電池（§6）
@@ -136,13 +105,10 @@
 [AWS IoT Core]  受け口（ルールでトリガー）
       │
       ▼
-[AWS Lambda]  ブリッジ（ペイロード変換 → NGSIv2 upsert）  ※現在はスタブ（受信ログを CloudWatch Logs に記録するだけ）。本実装は #7
+[AWS Lambda]  ブリッジ（ペイロード変換 → NGSIv2 upsert）
       │
       ▼
 [FIWARE Orion]  満空を登録
-      │
-      ▼
-[STH-Comet]  履歴蓄積・読み取り精度の検証
 ```
 
 端末は Orion に直接書き込まない。MQTT ペイロードの変換と NGSIv2 への upsert は Lambda（ブリッジ）が担う。
@@ -151,7 +117,6 @@
 
 - 端末は「生のセンサ値（RGB＋輝度）」と「端末内の暫定判定結果」の両方を送信する。
 - サーバ側は生値で再判定も、端末判定の採用も選べる。
-- 現場別閾値テーブルをサーバに持ち、必要なら端末にも配信。判定ロジックを端末/サーバどちらに寄せるかを後から変更可能にする。
 
 ### 4.3 通信方式
 
@@ -159,11 +124,11 @@
 
 | 版 | モジュール | 状況 | 使い分け |
 |---|---|---|---|
-| **LoRaWAN 版** | Grove Wio-E5（STM32WLE5JC、技適付き） | 実装中（#40） | **本流**。現場にゲートウェイを置ける場合。送信が短く電池に有利 |
-| **LTE-M 版** | M5Stack SIM7080G CAT-M Unit（M5STACK-U128）+ SORACOM SIM（plan-D / plan-KM1） | 実装済み・現地試験済み | LoRaWAN でどうしても通信できない場合 |
+| **LoRaWAN 版** | Grove Wio-E5（STM32WLE5JC、技適付き） | 稼働中（2号機） | **本流**。現場にゲートウェイを置ける場合。送信が短く電池に有利 |
+| **LTE-M 版** | M5Stack SIM7080G CAT-M Unit（M5STACK-U128）+ SORACOM SIM（plan-D） | 稼働中（1号機） | LoRaWAN でどうしても通信できない場合 |
 | Wi-Fi | ESP32-S3 内蔵 | ファーム対応済み | Wi-Fi を使える環境 |
 
-- LTE-M 版は、送信するときだけ**ロードスイッチ基板**で LTE-M の電源を入れる（#88、基板評価中）。モデム内蔵の TLS で AWS IoT Core に直接つなぐ。旧方式のラッチングリレー（#46）は廃止した（経緯: [docs/25-low-power-phase2-hardware-cutoff.md](docs/25-low-power-phase2-hardware-cutoff.md) §2）。
+- LTE-M 版は、送信するときだけ**ロードスイッチ基板**で LTE-M の電源を入れる（#88）。モデム内蔵の TLS で AWS IoT Core に直接つなぐ。
 - 送信データは判定結果＋生値のみで極小（数百バイト程度）。LoRaWAN の典型的なペイロードにも収まる。
 - ファームの env と設定は [firmware/README.md](firmware/README.md) を参照。
 
@@ -171,41 +136,28 @@
 
 - 満空フラグをNGSIv2でOrionにupsert。
 - PoC段階では標準データモデルにこだわらず、独自エンティティ（例: `ParkingStatusSensor`）に `status`（満/空/不明）・生センサ値・タイムスタンプを載せる。
-- STH-Cometで履歴化し読み取り精度を検証。方式確定後に `OffStreetParking` 等の標準属性へマッピングし直す。
-- 投入は既存の moc-skill / GeonicDB CLI で運用可能。
+- 方式確定後に `OffStreetParking` 等の標準属性へマッピングし直す。
+- 投入は AWS Lambda（[bridge/](bridge/README.md)）が自動で行う。
 
 ---
 
 ## 5. 部品リスト（BOM）
 
-### 5.1 確定BOM（試作1台分）
+### 5.1 主な部品
 
-| 部品 | 型番 | 入手先 | 価格 | 備考 |
-|---|---|---|---|---|
-| マイコン | Seeed XIAO ESP32S3（無印） | 秋月電子 | ¥1,480 | 技適取得済(217-230892)。BAT はパッドのみ（JST 非搭載） |
-| Grove Shield | Grove Shield for XIAO（103020312） | Seeed JP 等 | 約¥700 | 8×Grove（I2C×2・UART×1）。BAT パッド・充電管理付き |
-| カラーセンサ | Grove - I2C Color Sensor V3.0（101021133） | Seeed Studio 等 | 約¥600 | VEML6040 搭載。I2C `0x10`。Grove コネクタ内蔵 |
-| センサ接続 | Grove 4芯ケーブル 50〜100cm | Seeed / Amazon 等 | 約¥200〜400 | 標準配線（ピン入替不要。[wiring.md](docs/wiring.md)） |
-| 閾値調整用ポテンショメーター | Grove - Rotary Angle Sensor | Seeed 等 | — | 現地での判定閾値の調整用（#60）。調整後は外してよい |
-| バッテリー | LiPo 3.7V 4,400mAh 保護回路内蔵 JST-PH | ストロベリーリナックス | ¥550 | Grove Shield の BAT パッドへ JST で接続 |
-| 配線・防水箱・固定材 | Grove ケーブル、IP65 樹脂箱、透明テープ・黒カッティングシート等 | Seeed / ホームセンター | 約¥2,000〜3,000 | 詳細は [docs/hardware.md](docs/hardware.md) 参照 |
+部品表は [docs/bom.md](docs/bom.md)。稼働中の 2 台と標準構成の違いは [docs/hardware.md](docs/hardware.md) を参照。
 
-**通信モジュール（版ごとにどちらか）**
-
-| 部品 | 型番 | 入手先 | 価格 | 備考 |
-|---|---|---|---|---|
-| LoRaWAN モジュール | Grove - Wio-E5 | Seeed 等 | — | LoRaWAN 版。Grove UART 接続。常時通電 |
-| LTE-M モジュール | M5Stack SIM7080G CAT-M Unit（M5STACK-U128） | スイッチサイエンス | ¥6,908 | LTE-M 版。Grove UART 接続 |
-| SIM | SORACOM IoT SIM plan-D / plan-KM1 | SORACOMストア | ¥990（初期）+ ¥192/月〜 | LTE-M 版。ドコモ / KDDI 回線 |
-| LTE-M 電源スイッチ基板 | 自作小基板 rev A（TI TPS22918、[hardware/lte-power-switch/](hardware/lte-power-switch/)） | JLCPCB（基板 + 実装） | $20.14（5 枚、送料込み） | LTE-M 版。LTE-M の電源を送信時だけ入れる（#88）。**rev A は Grove コネクタのピン番号が鏡像で、普通のケーブルでは使えない。rev B（2026-10-12 発注、$30.61）で直した** |
-
-- 詳細な選定経緯・調達先 URL は [docs/hardware.md](docs/hardware.md)・[docs/bom.md](docs/bom.md) を参照。
+| 区分 | 部品 |
+|---|---|
+| 共通 | XIAO ESP32S3、Grove Shield for XIAO、Grove Color Sensor V3.0、電池（10,000mAh）、防水ケース（タカチ BCPC101507S）、3D プリントのセンサーケースと取り付け板 |
+| LoRaWAN 版 | Grove Wio-E5、Wio-E5 用の外付けアンテナ |
+| LTE-M 版 | M5STACK-U128、SORACOM SIM、電源スイッチ基板 rev B（[hardware/lte-power-switch/](hardware/lte-power-switch/)） |
 
 ### 5.2 部品選定の要点
 
 - **マイコン**: カメラ不要なため無印 XIAO ESP32S3 で十分（Sense 版は不要）。LiPo 充電管理は Grove Shield 側にある。
 - **センサ**: **Grove - I2C Color Sensor V3.0**（VEML6040 搭載）。
-- **接続方式**: センサ・通信モジュール・LTE-M 電源スイッチ基板はすべて **Grove で接続**する（ピン入替・はんだ付け不要）。汎用性と組み立ての容易さを両立させ、LoRaWAN 版と LTE-M 版で構成を揃える。
+- **接続方式**: センサ・通信モジュール・LTE-M 電源スイッチ基板はすべて **Grove で接続**する（はんだ付けは、電池コネクタと XIAO のピンヘッダーだけ）。汎用性と組み立ての容易さを両立させ、LoRaWAN 版と LTE-M 版で構成を揃える。
 - **バッテリー**: LiPo 電池を **Grove Shield の BAT パッド**に JST で接続（XIAO 本体には JST コネクタ非搭載）。モバイルバッテリーはオートパワーオフおよびパススルー時の瞬断が問題になるため不採用。
 
 ---
@@ -214,9 +166,9 @@
 
 ### 6.1 電源構成
 
-- **LiPo 電池（3.7V 4,400mAh、保護回路内蔵）**を Grove Shield for XIAO の **BAT パッド**に JST で接続して運用する（はんだ付け前にテスターで極性を確認）。電源を引ける現場では USB 給電でも可。
+- **3.7V 10,000mAh の電池**を Grove Shield for XIAO の **BAT パッド**に JST で接続して運用する（はんだ付け前にテスターで極性を確認）。電源を引ける現場では USB 給電でも可。
 - 電池で動かしているとき、**ESP32-S3 と Grove の各ポート（センサー・LTE-M を含む）は、Shield 上の降圧コンバーター（ETA3410）の 3.3V を共有する**。5V 系統は無効で、昇圧回路は使わない（[docs/hardware.md](docs/hardware.md)）。
-- LTE-M モジュールは、送信するときだけロードスイッチ基板で通電する（#88、基板評価中）。
+- LTE-M モジュールは、送信するときだけロードスイッチ基板で通電する（#88）。
 - 起床間隔は 5 分（`PSS_SLEEP_SECONDS=300`）。LTE-M 版は**状態が変わったときだけ送信**し、変わらなければ約 66 分に 1 回だけ定期送信する（`PSS_CHANGE_ONLY_SEND=1`、`PSS_HEARTBEAT_CYCLES=12`）。満空情報に秒単位の即時性は不要なので、この遅延は許容できる。
 
 ### 6.2 消費電力と稼働日数（LTE-M 版）
@@ -229,17 +181,17 @@
 | 送信する起床 1 回（起床〜LTE 接続〜MQTT 送信〜切断〜Deep Sleep） | 16.8 秒・0.446 mAh |
 | 送信しない起床 1 回（センサー読み取りのみ） | 4.8 秒・0.0475 mAh |
 
-稼働日数の目安（LiPo 実効 3,960 mAh = 4,400 mAh × 90%）:
+稼働日数の目安（10,000 mAh の 90% を使える場合の計算値。[docs/hardware.md](docs/hardware.md)）:
 
 | シナリオ | 稼働日数 |
 |---|---|
-| 状態変化なし（約 66 分に 1 回の定期送信のみ） | **約 122 日** |
-| 状態変化 1 日 20 回 | 約 98 日 |
-| 毎回送信（worst case） | 約 29 日 |
+| 状態変化なし（約 66 分に 1 回の定期送信のみ） | **約 278 日** |
+| 状態変化 1 日 20 回 | 約 223 日 |
+| 毎回送信（worst case） | 約 66 日 |
 
 **電池残量と充電の目安:** LTE-M 版は、電池の電圧が下がると LTE の送信時にブラウンアウトリセットが起き始める。1 回だけなら実害はほぼないが、そのまま放置すると送信できなくなる。**1 回目のブラウンアウト（テレメトリの `resetReason=brownout`）を「すぐ充電」の合図として扱う**。実際に使える日数は、上の表より短くなる（[docs/74-brownout-conclusions.md](docs/74-brownout-conclusions.md) §3.1）。
 
-**LoRaWAN 版:** 送信が短く、TLS も不要なので、LTE-M 版より消費は小さい見込み（未実測、#40）。ゲートウェイを置ける現場では LoRaWAN を優先する（§4.3）。
+**LoRaWAN 版:** 状態変化なしで約 327 日（1 日 27.5 mAh の実測から計算）。ゲートウェイを置ける現場では LoRaWAN を優先する（§4.3）。
 
 ### 6.3 ソーラー併用（将来オプション・PoCでは不採用）
 
@@ -249,14 +201,15 @@
 - 駐車場の設置状況により十分な日照が得られるか不明で、現地確認が前提。
 - PoC段階では長期安定運用が要件外。
 
-採用する場合の候補・留意点:
-- 候補: MOTTERU MOT-SOLAR24（最大24W, USB-A, IP65）、Anker Solix PS30（27W, IP65）等。
+採用する場合の留意点:
 - IP65防水はパネル部のみの製品が多く、パネルのみ屋外・バッテリ/ESP32は防水箱に収納。
 - ソーラー併用時はバッテリーの「パススルー充電対応」「充放電切替時の出力瞬断なし」「低負荷時も高効率な充電制御IC(MPPT等)」を満たす機種を現物確認。
 
 ---
 
 ## 7. 関連事例・新規性
+
+> 本章は 2026年6月時点の見立てで、網羅的な調査ではない。事業化の前に、専門家による確認が必要。
 
 ### 7.1 同種事例の調査結果
 
@@ -280,9 +233,11 @@
 
 1. **生値の分離**: Grove Color Sensor V3.0（VEML6040）の R/G/B/W 生値が、満（赤）と空（緑）で十分なマージンを持って分離するか。透明カバー越し・拡散材ありの実機で確認。
 2. **2状態以外の表示**: 消灯・点滅・整備中・深夜消灯等が現場にあるか棚卸しし、判定テーブルに「不明」状態を持たせる。
-3. **電源運用**: 電池の電圧が下がったときにブラウンアウトが起き始める残量の確認（LTE-M 版、[docs/74-brownout-conclusions.md](docs/74-brownout-conclusions.md) §2.4）。LoRaWAN 版の消費電力の実測（#40）。
+3. **電源運用**: 電池の電圧が下がったときにブラウンアウトが起き始める残量の確認（LTE-M 版、[docs/74-brownout-conclusions.md](docs/74-brownout-conclusions.md) §2.4）。
 
 ### 8.2 特許リスク
+
+> 2026年6月時点の見立て。事業化の前に、弁理士による確認が必要（#9）。
 
 調査した米国特許 US11962293B2「Passive optical sensors」の権利範囲を確認した結果:
 
@@ -315,10 +270,10 @@
 | Milestone | 状況 | 残っている主な Issue |
 |---|---|---|
 | [M1: 試作1台 通電](https://github.com/makeOurCity/parking-status-sensor/milestone/1) | 完了 | — |
-| [M2: クラウド E2E](https://github.com/makeOurCity/parking-status-sensor/milestone/2) | 端末 → AWS IoT Core → Lambda（スタブ）まで完了 | #7 Lambda の本実装（NGSIv2）、#27 組織クラウド環境 |
+| [M2: クラウド E2E](https://github.com/makeOurCity/parking-status-sensor/milestone/2) | 端末 → AWS IoT Core → Lambda → FIWARE Orion まで完了 | #98 AWS 環境の組織アカウントへの移行 |
 | [M3: 現場 PoC](https://github.com/makeOurCity/parking-status-sensor/milestone/3) | 進行中 | #8 生値分離テスト、#2 棚卸し |
 
-マイルストーン外の主な進行中の作業: #40 LoRaWAN 版、#12 筐体。
+マイルストーン外の主な進行中の作業: #12 筐体。
 
 ---
 
@@ -330,7 +285,7 @@ parking-status-sensor/
 ├── AGENTS.md                  # 開発運用（GitHub Flow・ドキュメント運用）
 ├── docs/
 │   ├── hardware.md            # 部品選定・給電経路・稼働日数試算
-│   ├── bom.md                 # 詳細BOM（試作1台）
+│   ├── bom.md                 # 詳細BOM（1台分）
 │   ├── schematic.md           # 回路図
 │   ├── wiring.md              # 組み立て手順・実物確認
 │   ├── data-model.md          # NGSIv2 エンティティ設計
@@ -342,12 +297,14 @@ parking-status-sensor/
 │   └── datasheets/            # 回路図・データシート
 ├── firmware/                  # ESP32 ファームウェア（PlatformIO、版ごとの env）
 ├── hardware/
+│   ├── lte-power-switch/      # LTE-M 電源スイッチ基板の設計ファイル（KiCad、#88）
 │   └── flame-sensor-case/     # Grove センサ用ケースの 3D モデル（第三者作品・CC BY 4.0、#3）
-├── bridge/                    # Lambda ブリッジ（現在はスタブ → #7 で本実装）
+├── bridge/                    # Lambda ブリッジ（IoT Core → Orion への NGSIv2 upsert）
 ├── infra/                     # AWS IoT Core・Cognito のプロビジョニングスクリプト
 └── tools/
     ├── power-logger/          # U200-1A 電源ロガー（通常・高速モード）
     ├── log-viewer/            # CloudWatch Logs 閲覧用 iOS アプリ
+    ├── lorawan/               # LoRaWAN ペイロードのデコード
     ├── soracom/               # SORACOM SIM の状態確認
     ├── mosquitto/             # ローカル MQTT ブローカー（開発用）
     └── ipad-sign-simulator/   # 満空表示灯を iPad 画面で模擬する検証用アプリ（#54）
