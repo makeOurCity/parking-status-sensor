@@ -5,7 +5,8 @@
 
 // Empty → derive from chip Wi-Fi MAC at boot (e.g. xiao-e83dc1fb05fc).
 #define PSS_DEVICE_ID ""
-#define PSS_STATUS_THRESHOLD 100
+// 判定閾値。通常は設定不要(既定値 3000、config.h)。現場ごとに変えるときだけ有効にする。
+// #define PSS_STATUS_THRESHOLD 3000
 #define PSS_SLEEP_SECONDS 300
 
 #define PSS_WIFI_SSID "your-wifi-ssid"
