@@ -15,9 +15,10 @@
 #endif
 
 #ifndef PSS_STATUS_THRESHOLD
-// #43: VEML6040 積分時間を320ms→40ms化(1/8)したため暫定的に同倍率でスケールダウン
-// (100/8=12.5→13)。現地設置後の実測で最終調整予定。
-#define PSS_STATUS_THRESHOLD 13
+// 現地の実測から決めた標準値(つまみなしの機体はこの値で動く)。R-G の差は、点灯中は
+// 約 7900 以上、消灯とみられるときは 41〜54 で、3000 はどちらからも離れている。
+// 小さくしすぎると、消灯を「空車」と誤判定する(#8)。
+#define PSS_STATUS_THRESHOLD 3000
 #endif
 
 #ifndef PSS_SLEEP_SECONDS
